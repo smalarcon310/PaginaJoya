@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth'
+import { createClient } from '@supabase/supabase-js'
 import { getFirebaseAuth } from '@/lib/firebase-client'
 import type { CategoryRow, ProductRow, ShopSettingsRow } from '@/lib/catalog-types'
 import {
@@ -501,17 +502,35 @@ export default function AdminPage() {
     setUploading(target)
     setMessage('')
     try {
-      const formData = new FormData()
-      formData.set('file', file)
       const response = await fetch('/api/admin/upload', {
         method: 'POST',
         credentials: 'include',
-        body: formData,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: file.type, size: file.size }),
       })
       const result = await responseJSON(response)
-      if (typeof result.url !== 'string' || !result.url) {
-        throw new Error('El servidor no devolvió la dirección de la imagen.')
+      if (
+        typeof result.path !== 'string' ||
+        typeof result.token !== 'string' ||
+        typeof result.url !== 'string' ||
+        !result.path ||
+        !result.token ||
+        !result.url
+      ) {
+        throw new Error('El servidor no devolvió los datos para subir la imagen.')
       }
+      const supabaseURL = process.env.NEXT_PUBLIC_SUPABASE_URL
+      const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+      if (!supabaseURL || !supabaseKey) {
+        throw new Error('La conexión con Supabase no está configurada.')
+      }
+      const supabase = createClient(supabaseURL, supabaseKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      })
+      const { error } = await supabase.storage
+        .from('catalog')
+        .uploadToSignedUrl(result.path, result.token, file, { contentType: file.type })
+      if (error) throw error
       onUploaded(result.url)
       setMessage('Imagen subida. Guarda el formulario para aplicar el cambio.')
     } catch (error) {
