@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: var(--font-sans), sans-serif;
+  }
+  button, a, select {
+    transition: color .2s ease, background-color .2s ease, opacity .2s ease, transform .2s ease;
+  }
+  button, select {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    margin-bottom: .75rem;
+    color: #98784e;
+    font-size: .68rem;
+    line-height: 1rem;
+    letter-spacing: .24em;
+    text-transform: uppercase;
+  }
+  .section-title {
+    max-width: 48rem;
+    font-family: var(--font-serif), serif;
+    font-size: clamp(2.7rem, 5vw, 4.8rem);
+    line-height: 1;
+    letter-spacing: -.025em;
+  }
+  .footer-title {
+    font-size: .68rem;
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+  }
+}
+
